@@ -129,12 +129,17 @@ DEFAULT_FROM_EMAIL = 'noreply@enterprisejm.com'
 
 # Allow PythonAnywhere domains (replace 'yourusername' with your actual username later)
 ALLOWED_HOSTS = ['127.0.0.1', 'localhost', '.pythonanywhere.com']
-
 MIDDLEWARE = [
     'django.middleware.security.SecurityMiddleware',
-    'whitenoise.middleware.WhiteNoiseMiddleware',  # Add right after SecurityMiddleware
-    # ... keep your remaining middleware ...
+    'whitenoise.middleware.WhiteNoiseMiddleware',
+    'django.contrib.sessions.middleware.SessionMiddleware',
+    'django.middleware.common.CommonMiddleware',
+    'django.middleware.csrf.CsrfViewMiddleware',
+    'django.contrib.auth.middleware.AuthenticationMiddleware',
+    'django.contrib.messages.middleware.MessageMiddleware',
+    'django.middleware.clickjacking.XFrameOptionsMiddleware',
 ]
+
 
 STATIC_URL = '/static/'
 STATIC_ROOT = os.path.join(BASE_DIR, 'staticfiles')
