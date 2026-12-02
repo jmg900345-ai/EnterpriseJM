@@ -1,0 +1,44 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Log In- EnterpriseJM</title>
+    <link rel="icon" type="image/png" href="{% static 'images/logo.png' %}">
+    <link rel="stylesheet" href="{% static 'style.css' %}">
+</head>
+<body>
+    <main class="main-content" style="display: flex; justify-content: center; align-items: center; min-height: calc(100vh - 70px);">
+        <div class="settings-card" style="width: 100%; max-width: 400px;">
+            <!-- Top Header matching home.html -->
+    <header class="top-header">
+        <div class="header-left">
+            <a href="{% url 'home' %}" class="logo-link">
+                <img src="{% static 'images/logo.png' %}" alt="EnterpriseJM Logo" class="header-logo">
+                <span class="brand-name">EnterpriseJM</span>
+            </a>
+        </div>
+        <div class="header-right">
+    <a href="{% url 'signup' %}" class="header-nav-link" style="padding: 10px; background-color: #eee; color: #333; border-radius: 5px; text-decoration: none;">Sign Up</a>
+        </div>
+    </header>
+            <h2 style="padding: 5px; color: #0066ff; margin-bottom: 15px; place-items: center;">Log In to your Account</h2>
+            
+            <form method="POST" id="loginForm">
+                {% csrf_token %}
+                {{ form.as_p }}
+                <button type="submit" id="loginBtn" style="width: 100%; margin-top: 15px;">Log In</button>
+            </form>
+
+            <p style="margin-top: 15px; text-align: center;">
+                Don't have an account? <a href="{% url 'signup' %}" style="text-decoration: none; color: #0066ff;">Sign up</a>
+            </p>
+        </div>
+    </main>
+
+    <script src="{% static 'js/script.js' %}"></script>
+</body>
+<style>
+</style>
+</html>

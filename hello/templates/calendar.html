@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Calendar — EnterpriseJM</title>
+  <style>
+    body { font-family: system-ui, -apple-system, sans-serif; background: #f8fafc; color: #1f2937; margin: 0; padding: 24px; }
+    .container { max-width: 760px; margin: 0 auto; }
+    .top-bar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px; }
+    .back-link { text-decoration: none; color: #2563eb; font-weight: 600; font-size: 14px; }
+    .card { background: #fff; border: 1px solid #e5e7eb; border-radius: 14px; padding: 24px; margin-bottom: 24px; box-shadow: 0 2px 8px rgba(0,0,0,0.03); }
+    .alert { background: #dcfce7; color: #166534; padding: 12px 16px; border-radius: 10px; margin-bottom: 18px; font-size: 14px; }
+    .row-inputs { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    input, textarea { width: 100%; padding: 10px 12px; border: 1.5px solid #e5e7eb; border-radius: 8px; font-size: 14px; margin-bottom: 14px; box-sizing: border-box; }
+    .btn { background: #2563eb; color: #fff; border: none; padding: 10px 18px; border-radius: 8px; font-weight: 600; cursor: pointer; }
+    .event-item { display: flex; justify-content: space-between; align-items: center; padding: 14px 0; border-bottom: 1px solid #f3f4f6; }
+    .event-item:last-child { border-bottom: none; }
+    .date-badge { background: #eff6ff; color: #2563eb; font-weight: 700; font-size: 12px; padding: 6px 10px; border-radius: 8px; margin-right: 14px; white-space: nowrap; }
+    .del-btn { background: none; border: none; color: #9ca3af; font-size: 20px; cursor: pointer; }
+    .del-btn:hover { color: #dc2626; }
+    body.dark-theme { background: #0f172a; color: #f1f5f9; }
+    body.dark-theme .card { background: #1e293b; border-color: #334155; color: #f8fafc; }
+    body.dark-theme input, body.dark-theme textarea { background: #0f172a; border-color: #475569; color: #f8fafc; }
+    body.dark-theme .event-item { border-bottom-color: #334155; }
+  </style>
+</head>
+<body class="{% if user_settings.dark_mode %}dark-theme{% endif %}">
+  <div class="container">
+    <div class="top-bar">
+      <h2 style="margin:0;">Schedule &amp; Deadlines</h2>
+      <a href="{% url 'home' %}" class="back-link">&larr; Back to Dashboard</a>
+    </div>
+
+    {% for message in messages %}
+      <div class="alert">{{ message }}</div>
+    {% endfor %}
+
+    <!-- Add Event Form -->
+    <div class="card">
+      <h3 style="margin-top:0;">Schedule New Event</h3>
+      <form method="POST">
+        {% csrf_token %}
+        <input type="hidden" name="action" value="add_event" />
+        <input type="text" name="title" placeholder="Event or deadline title (e.g., M-PESA API Demo)" required />
+        <div class="row-inputs">
+          <input type="date" name="event_date" required />
+          <input type="time" name="event_time" />
+        </div>
+        <textarea name="notes" rows="2" placeholder="Optional notes..."></textarea>
+        <button type="submit" class="btn">Add to Calendar</button>
+      </form>
+    </div>
+
+    <!-- Upcoming Events List -->
+    <div class="card">
+      <h3 style="margin-top:0;">Upcoming Events ({{ events.count }})</h3>
+      {% for ev in events %}
+        <div class="event-item">
+          <div style="display:flex; align-items:center;">
+            <span class="date-badge">{{ ev.event_date|date:"M d, Y" }}{% if ev.event_time %} · {{ ev.event_time|time:"H:i" }}{% endif %}</span>
+            <div>
+              <strong>{{ ev.title }}</strong>
+              {% if ev.notes %}<p style="margin:4px 0 0; font-size:13px; color:#6b7280;">{{ ev.notes }}</p>{% endif %}
+            </div>
+          </div>
+          <form method="POST" style="margin:0;">
+            {% csrf_token %}
+            <input type="hidden" name="action" value="delete_event" />
+            <input type="hidden" name="event_id" value="{{ ev.id }}" />
+            <button type="submit" class="del-btn" title="Remove event">&times;</button>
+          </form>
+        </div>
+      {% empty %}
+        <p style="color:#6b7280; font-size:14px;">No upcoming events scheduled yet.</p>
+      {% endfor %}
+    </div>
+  </div>
+</body>
+</html>

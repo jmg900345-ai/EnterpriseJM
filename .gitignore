@@ -1,0 +1,18 @@
+# Virtual environments
+venv/
+env/
+.venv/
+
+# Python cache
+__pycache__/
+*.py[cod]
+
+# Local SQLite database & uploaded test media
+db.sqlite3
+/media/
+/staticfiles/
+
+# VS Code & OS files
+.vscode/
+.DS_Store
+Thumbs.db

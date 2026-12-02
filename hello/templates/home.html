@@ -1,0 +1,703 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>EnterpriseJM</title>
+        <link rel="icon" type="image/png" href="{% static 'images/logo.png' %}">
+     <link rel="stylesheet" href="{% static 'style.css' %}">
+     <script>
+        // Apply theme immediately before the page renders to prevent white flash
+        const savedTheme = localStorage.getItem('theme');
+        const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+        if (savedTheme === 'dark' || (!savedTheme && prefersDark)) {
+            document.documentElement.classList.add('dark-mode');
+        }
+    </script>
+        </head>
+        
+        <body class="{% if user_settings.dark_mode %}dark-theme{% endif %}">
+    <aside class="sidebar" id="sidebar">
+        <button id="toggle" aria-label="Toggle sidebar" aria-expanded="false" >
+  <svg xmlns="http://www.w3.org" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+    <line x1="4" y1="6" x2="20" y2="6"></line>
+    <line x1="4" y1="12" x2="20" y2="12"></line>
+    <line x1="4" y1="18" x2="20" y2="18"></line>
+  </svg>
+</button>
+<a href="#" class="logo">
+    <img class="logotext" src="{% static 'images/logo.png' %}" alt="EnterpriseJM">EnterpriseJM
+</a>
+        <nav class="sidebar-menu">
+            <a href="#" class="menu-item active" data-target="panelHome">
+            <svg class="menu-svg" viewBox="0 0 24 24" fill="currentColor">
+                <path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/>
+            </svg>
+            <span>Dashboard</span>
+          </a>
+          
+          <a href="{% url 'profile' %}" class="nav-link" data-target="panelProfile">
+        <svg class="menu-svg" viewBox="0 0 24 24" fill="currentColor">
+    <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 3c1.66 0 3 1.34 3 3s-1.34 3-3 3-3-1.34-3-3 1.34-3 3-3zm0 14.2c-2.5 0-4.71-1.28-6-3.22.03-1.99 4-3.08 6-3.08 1.99 0 5.97 1.09 6 3.08-1.29 1.94-3.5 3.22-6 3.22z"/>
+  </svg>
+        <span>My Profile</span>
+        
+      </a>
+      <a href="{% url 'analytics_page' %}" class="nav-link" title="Analytics">
+            <svg class="menu-svg" viewBox="0 0 24 24" fill="currentColor">
+                <path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zM9 17H7v-7h2v7zm4 0h-2V7h2v10zm4 0h-2v-4h2v4z"/>
+            </svg>
+            <span>Analytics</span>
+          </a>
+          <a href="{% url 'messages_page' %}" class="nav-link" data-target="panelMessages">
+
+    <svg class="menu-svg" viewBox="0 0 24 24"
+         fill="none" stroke="currentColor" stroke-width="2">
+
+        <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
+
+    </svg>
+
+    <span>Messages</span>
+
+</a>
+<a href="#" class="menu-item" data-target="panelProject">
+    <svg xmlns="http://www.w3.org" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+  <rect width="20" height="14" x="2" y="7" rx="2" ry="2"></rect>
+  <path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"></path>
+</svg>
+<span>Project</span>
+</a>
+<a href="{% url 'calendar_page' %}" class="nav-link" title="Calendar">
+    <svg xmlns="http://www.w3.org" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+  <rect width="18" height="18" x="3" y="4" rx="2" ry="2"></rect>
+  <line x1="16" y1="2" x2="16" y2="6"></line>
+  <line x1="8" y1="2" x2="8" y2="6"></line>
+  <line x1="3" y1="10" x2="21" y2="10"></line>
+  <path d="M8 14h.01"></path>
+  <path d="M12 14h.01"></path>
+  <path d="M16 14h.01"></path>
+  <path d="M8 18h.01"></path>
+  <path d="M12 18h.01"></path>
+  <path d="M16 18h.01"></path>
+</svg>
+<span>Calendar</span>
+</a>
+<a href="{% url 'settings_page' %}" class="nav-link" data-target="panelSettings">          
+<svg class="menu-svg" viewBox="0 0 24 24" fill="currentColor">
+                <path d="M19.14 12.94c.04-.3.06-.61.06-.94 0-.32-.02-.64-.07-.94l2.03-1.58c.18-.14.23-.41.12-.61l-1.92-3.32c-.12-.22-.37-.29-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54c-.04-.24-.24-.41-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96c-.22-.08-.47 0-.59.22L2.74 8.87c-.12.21-.08.47.12.61l2.03 1.58c-.05.3-.09.63-.09.94s.02.64.07.94l-2.03 1.58c-.18.14-.23.41-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l-.36 2.54c-.05.24.15.41.39.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32c.12-.22.07-.47-.12-.61l-2.01-1.58zM12 15.6c-1.98 0-3.6-1.62-3.6-3.6s1.62-3.6 3.6-3.6 3.6 1.62 3.6 3.6-1.62 3.6-3.6 3.6z"/>
+            </svg>
+            <span>Settings</span>
+          </a>
+          <hr>
+          <a id="logoutBtn" class="logout-icon-btn" title="Exit Framework" href="{% url 'logout' %}">
+            <svg class="menu-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/>
+            
+            </svg>
+            <span>Log Out</span>
+          </a>
+        </nav>
+        </aside>
+      <main class="main-content">
+
+    <header class="top-header">
+        <div class="header-left">
+    <a href="{% url 'home' %}" class="logo-link">
+        <img src="{% static 'images/logo.png' %}" alt="EnterpriseJM Logo" class="header-logo" onerror="this.style.display='none'"/>
+        <span class="brand-title">EnterpriseJM</span>
+    </a>
+</div>
+<div class="header-center">
+  <form class="search-bar" onsubmit="return false;">
+      <input 
+        type="search" 
+        id="dashboard-search" 
+        class="search-input" 
+        placeholder="Search projects..." 
+        autocomplete="off"
+      />
+      <button type="submit" class="search-btn" aria-label="Search">
+        <svg viewBox="0 0 24 24" width="17" height="17" stroke="currentColor" stroke-width="2.2" fill="none">
+          <circle cx="11" cy="11" r="8"></circle>
+          <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+        </svg>
+      </button>
+    </form>
+  </div> 
+</div>
+
+        <div class="header-right">
+       <button id="notif-btn" class="icon-btn" aria-label="Notifications">
+  <svg xmlns="http://w3.org" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path>
+  <path d="M13.73 21a2 2 0 0 1-3.46 0"></path>
+</svg> <span id="notif-badge" class="badge" {% if unread_count == 0 %}hidden{% endif %}>
+        {% if unread_count > 9 %}9+{% else %}{{ unread_count }}{% endif %}
+      </span>
+    </button>
+        
+ <div class="header-divider"></div>
+
+    <!-- Profile Picture + Greeting -->
+    <a href="{% url 'profile' %}" class="header-profile-link" title="Edit Profile">
+      {% if profile.avatar %}
+        <img src="{{ profile.avatar.url }}" alt="Avatar" class="header-avatar" />
+      {% else %}
+        <img src="https://ui-avatars.com{{ request.user.first_name|default:request.user.username }}&background=2563eb&color=fff" alt="Avatar" class="header-avatar" />
+      {% endif %}
+      <span class="user-greeting">
+        Hello, <strong>{{ request.user.first_name|default:request.user.username }}</strong>
+      </span>
+    </a>
+  </div>
+     
+  
+  
+    
+
+  <!-- Hidden by default until the user types -->
+  <ul id="service-list" class="service-list" hidden>
+    <li class="service-item">
+      <strong>Send Money</strong>
+      <span>Transfer cash to any M-PESA number</span>
+    </li>
+    <li class="service-item">
+      <strong>Buy Data Bundles</strong>
+      <span>Daily, weekly, and monthly internet plans</span>
+    </li>
+    <li class="service-item">
+      <strong>Lipa na M-PESA</strong>
+      <span>Paybill and Buy Goods Till numbers</span>
+    </li>
+    <li class="service-item">
+      <strong>Bonga Points</strong>
+      <span>Check balance and redeem rewards</span>
+    </li>
+    <li class="service-item">
+      <strong>Fuliza M-PESA</strong>
+      <span>Check overdraft limit and repay</span>
+    </li>
+  </ul>
+
+  <!-- Empty State Message -->
+  <p id="no-results" class="no-results" hidden>No results found.</p>
+</div>
+
+
+
+            <!-- Trigger Button -->
+
+
+<!-- Darkened Backdrop (Optional, closes drawer when clicked) -->
+<div id="backdrop" class="backdrop"></div>
+
+<!-- Mobile Bottom Sheet -->
+<aside id="bottom-sheet" class="bottom-sheet">
+  <div class="sheet-handle"></div>
+  
+  <div class="sheet-header">
+    <h3>Notifications</h3>
+    <div class="header-actions">
+      <button id="mark-all-btn" class="mark-read-btn">Mark all as read</button>
+      <button id="close-btn" class="close-btn">&times;</button>
+
+    </div>
+  </div>
+  
+  <div class="sheet-body" id="notif-list">
+  
+
+  <!-- Empty state shown when all notifications are deleted -->
+  <p id="empty-notif-msg" class="empty-msg" hidden>No notifications left.</p>
+</div>
+</aside>
+    
+
+            </button>
+            <button onclick="toggleBtn ()" class="three-dot-btn" id="three-toggle">&#8942;</button>
+
+        </div>
+
+    </header>
+
+
+<!-- Dashboard Home -->
+ <div class="content-panel active" id="panelHome">
+          <div class="content-header">
+
+    <h2>Dashboard Overview</h2>
+    <p>Welcome to your EnterpriseJM personal dashboard.</p>
+          </div>
+<div class="stats-grid">
+  <!-- 1. Total Projects Card (Opens Projects tab or scrolls to projects) -->
+  <a href="#projects-section" onclick="showTab('projects')" class="stat-card-link">
+    <div class="stat-card">
+      <h4>Total Projects</h4>
+      <p class="stat-number">{{ projects_count }}</p>
+      <span class="card-hint">Manage projects &rarr;</span>
+    </div>
+  </a>
+
+  <!-- 2. Messages Card (Opens Messages page) -->
+  <a href="{% url 'messages_page' %}" class="stat-card-link">
+    <div class="stat-card">
+      <h4>Messages</h4>
+      <p class="stat-number" id="messages-count">{{ messages_count }}</p>
+      <span class="card-hint">Open inbox &rarr;</span>
+    </div>
+  </a>
+
+  <!-- 3. Analytics Card (Opens Analytics page) -->
+  <a href="{% url 'analytics_page' %}" class="stat-card-link">
+    <div class="stat-card">
+      <h4>Analytics</h4>
+      <p class="stat-subtext">View your progress</p>
+      <span class="card-hint">See stats &rarr;</span>
+    </div>
+  </a>
+
+  <!-- 4. Account Status Card (Opens Profile page) -->
+  <a href="{% url 'profile' %}" class="stat-card-link">
+    <div class="stat-card">
+      <h4>Account Status</h4>
+      <p class="stat-status">Active</p>
+      <span class="card-hint">Account settings &rarr;</span>
+    </div>
+  </a>
+</div>
+
+
+<!-- Projects -->
+<section class="content-panel" id="panelProject">
+<div id="project-modal" class="modal-overlay" hidden>
+  <div class="modal-card">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px;">
+      <h3 style="margin: 0;">Create New Project</h3>
+      <button type="button" id="close-project-modal" class="close-btn">&times;</button>
+    </div>
+
+    <form method="POST" action="{% url 'create_project' %}">
+      {% csrf_token %}
+      <label style="display: block; font-size: 13px; font-weight: 600; margin-bottom: 6px;">Project Name</label>
+      <input type="text" name="name" required placeholder="e.g., M-PESA Integration" class="modal-input" />
+
+      <label style="display: block; font-size: 13px; font-weight: 600; margin: 12px 0 6px;">Description</label>
+      <textarea name="description" rows="3" placeholder="Brief project details..." class="modal-input"></textarea>
+
+      <button type="submit" class="submit-project-btn">Create Project</button>
+    </form>
+  </div>
+</div>
+
+<div class="projects-header">
+    <h3>Your Projects</h3>
+    <span class="project-badge">{{ projects_count }} Total</span>
+  </div>
+
+  {% if projects %}
+    <div class="projects-table-wrapper">
+      <table class="projects-table" id="projects-table">
+  <thead>
+    <tr>
+      <th>Project Name</th>
+      <th>Description</th>
+      <th>Status (Click to toggle)</th>
+      <th>Created</th>
+      <th>Action</th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for project in projects %}
+      <tr class="project-row">
+        <td><strong>{{ project.name }}</strong></td>
+        <td class="desc-cell">{{ project.description|default:"No description provided" }}</td>
+        <td>
+          <!-- Clickable Status Toggle Form -->
+          <form method="POST" action="{% url 'toggle_project_status' project.id %}" style="display:inline;">
+            {% csrf_token %}
+            <button type="submit" class="status-pill {% if project.status == 'Completed' %}completed{% endif %}">
+              {{ project.status }}
+            </button>
+          </form>
+        </td>
+        <td class="date-cell">{{ project.created_at|date:"M d, Y" }}</td>
+        <td>
+          <!-- Delete Project Form -->
+          <form method="POST" action="{% url 'delete_project' project.id %}" style="display:inline;">
+            {% csrf_token %}
+            <button type="submit" class="delete-proj-btn" title="Delete project">&times;</button>
+          </form>
+        </td>
+      </tr>
+    {% endfor %}
+  </tbody>
+</table>
+    </div>
+  {% else %}
+    <div class="empty-projects">
+      <p>You haven't created any projects yet. Click <strong>+ New Project</strong> above to get started.</p>
+    </div>
+  {% endif %}
+  <p id="no-projects-match" class="empty-projects" hidden>No matching projects found.</p>
+       <div class="stat-card">
+  <div style="display: flex; justify-content: space-between; align-items: center;">
+    <button id="open-project-modal" class="add-project-btn">+ New Project</button>
+  </div>
+</div>
+
+</section>
+
+
+    <!-- Hidden password form -->
+    <div class="settings-card" id="passwordSection">
+
+        <h3>Change Password</h3>
+
+       <div class="settings-card" id="passwordSection">
+    <h3>Change Password</h3>
+
+    <!-- Displays success or error alerts -->
+    {% if messages %}
+        {% for message in messages %}
+            <p class="{{ message.tags }}" style="margin-bottom: 10px; font-weight: bold;">
+                {{ message }}
+            </p>
+        {% endfor %}
+    {% endif %}
+
+    <form method="POST" id="changePasswordForm">
+        {% csrf_token %}
+        {{ password_form.as_p }}
+        <button type="submit" id="changePasswordBtn">Update Password</button>
+    </form>
+</div>
+
+    </div>
+
+</div>
+
+        </form>
+
+    </div>
+
+</div>
+
+</main>
+      <script>
+const notifBtn = document.getElementById('notif-btn');
+const closeBtn = document.getElementById('close-btn');
+const bottomSheet = document.getElementById('bottom-sheet');
+const backdrop = document.getElementById('backdrop');
+
+let startY = 0;
+let currentY = 0;
+let isDragging = false;
+
+function openSheet() {
+  bottomSheet.style.transform = ''; // Clear any leftover inline drag position
+  bottomSheet.classList.add('open');
+  backdrop.classList.add('active');
+  document.body.style.overflow = 'hidden';
+}
+
+function closeSheet() {
+  bottomSheet.style.transform = ''; // Reset inline style so CSS handles the slide down
+  bottomSheet.classList.remove('open');
+  backdrop.classList.remove('active');
+  document.body.style.overflow = '';
+}
+
+notifBtn.addEventListener('click', openSheet);
+closeBtn.addEventListener('click', closeSheet);
+backdrop.addEventListener('click', closeSheet);
+
+// 1. Record starting finger position
+bottomSheet.addEventListener('touchstart', (e) => {
+  const sheetBody = bottomSheet.querySelector('.sheet-body');
+  
+  // Only allow dragging if the user is at the very top of the scroll list
+  if (sheetBody.scrollTop > 0) return;
+
+  startY = e.touches[0].clientY;
+  isDragging = true;
+  bottomSheet.style.transition = 'none'; // Disable CSS transition so sheet follows finger instantly
+}, { passive: true });
+
+// 2. Move the sheet down with the user's finger
+bottomSheet.addEventListener('touchmove', (e) => {
+  if (!isDragging) return;
+
+  currentY = e.touches[0].clientY;
+  const deltaY = currentY - startY;
+
+  // Only move downward (ignore upward swipes past the top)
+  if (deltaY > 0) {
+    bottomSheet.style.transform = `translateY(${deltaY}px)`;
+  }
+}, { passive: true });
+
+// 3. Snap back or close when finger is lifted
+bottomSheet.addEventListener('touchend', () => {
+  if (!isDragging) return;
+  isDragging = false;
+
+  // Re-enable smooth CSS transition for the snap/close animation
+  bottomSheet.style.transition = 'transform 0.35s cubic-bezier(0.25, 1, 0.5, 1)';
+
+  const deltaY = currentY - startY;
+
+  if (deltaY > 100) {
+    closeSheet(); // Dragged past 100px threshold: dismiss sheet
+  } else {
+    bottomSheet.style.transform = 'translateY(0)'; // Snap back to open position
+  }
+
+  // Reset tracking values
+  startY = 0;
+  currentY = 0;
+});
+const searchInput = document.getElementById('live-search');
+const serviceList = document.getElementById('service-list');
+const serviceItems = document.querySelectorAll('.service-item');
+const noResultsMsg = document.getElementById('no-results');
+
+searchInput.addEventListener('input', (e) => {
+  const query = e.target.value.toLowerCase().trim();
+
+  // If the search bar is empty, hide everything
+  if (query === '') {
+    serviceList.hidden = true;
+    noResultsMsg.hidden = true;
+    return;
+  }
+
+  let visibleCount = 0;
+
+  serviceItems.forEach((item) => {
+    const text = item.textContent.toLowerCase();
+    const isMatch = text.includes(query);
+
+    item.classList.toggle('hidden', !isMatch);
+
+    if (isMatch) {
+      visibleCount++;
+    }
+  });
+
+  // Show the list only if at least 1 item matches; otherwise show "No results"
+  serviceList.hidden = visibleCount === 0;
+  noResultsMsg.hidden = visibleCount > 0;
+});
+
+// Optional: Hide dropdown when clicking outside the search container
+document.addEventListener('click', (e) => {
+  if (!e.target.closest('.search-container')) {
+    serviceList.hidden = true;
+    noResultsMsg.hidden = true;
+  }
+});
+
+
+
+
+
+const notifBadge = document.getElementById('notif-badge');
+const markAllBtn = document.getElementById('mark-all-btn');
+const notifList = document.getElementById('notif-list');
+const emptyMsg = document.getElementById('empty-notif-msg');
+
+
+let notifications = [];
+
+// Helper to read Django's CSRF cookie for secure POST requests
+function getCookie(name) {
+  let cookieValue = null;
+  if (document.cookie && document.cookie !== '') {
+    const cookies = document.cookie.split(';');
+    for (let i = 0; i < cookies.length; i++) {
+      const cookie = cookies[i].trim();
+      if (cookie.startsWith(name + '=')) {
+        cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+        break;
+      }
+    }
+  }
+  return cookieValue;
+}
+
+const csrftoken = getCookie('csrftoken');
+
+// 1. Fetch notifications from Django on page load
+async function loadNotifications() {
+  try {
+    const response = await fetch('/api/notifications/');
+    const data = await response.json();
+    notifications = data.notifications;
+    renderNotifications();
+  } catch (error) {
+    console.error('Error loading notifications:', error);
+  }
+}
+
+function renderNotifications() {
+  notifList.querySelectorAll('.notif-item').forEach((el) => el.remove());
+
+  notifications.forEach((notif) => {
+    const item = document.createElement('div');
+    item.className = `notif-item ${notif.unread ? 'unread' : ''}`;
+    item.dataset.id = notif.id;
+
+    item.innerHTML = `
+      <div class="notif-content">
+        <strong>${notif.title}</strong>
+        <p>${notif.message}</p>
+        <small style="color: #9ca3af; font-size: 11px;">${notif.time}</small>
+      </div>
+      <div class="notif-actions">
+        <span class="unread-dot" title="Unread"></span>
+        <button class="delete-notif-btn" aria-label="Delete notification">&times;</button>
+      </div>
+    `;
+
+    // 2. Mark single item as read in Django
+    item.addEventListener('click', async () => {
+      if (notif.unread) {
+        notif.unread = false;
+        renderNotifications(); // Instant UI update
+        if (notif.title.startsWith('New Message from')) {
+          const messagesCountEl = document.getElementById('messages-count');
+          if (messagesCountEl) {
+            const currentCount = parseInt(messagesCountEl.textContent, 10) || 0;
+            messagesCountEl.textContent = Math.max(0, currentCount - 1);
+          }
+        }
+        await fetch(`/api/notifications/${notif.id}/read/`, {
+          method: 'POST',
+          headers: { 'X-CSRFToken': csrftoken }
+        });
+      }
+    });
+
+    // 3. Delete single item in Django
+    item.querySelector('.delete-notif-btn').addEventListener('click', async (e) => {
+      e.stopPropagation();
+      item.classList.add('removing');
+
+      setTimeout(async () => {
+        notifications = notifications.filter((n) => n.id !== notif.id);
+        renderNotifications();
+
+        await fetch(`/api/notifications/${notif.id}/delete/`, {
+          method: 'POST',
+          headers: { 'X-CSRFToken': csrftoken }
+        });
+      }, 200);
+    });
+
+    notifList.insertBefore(item, emptyMsg);
+  });
+
+  updateBadgeAndEmptyState();
+}
+
+function updateBadgeAndEmptyState() {
+  const unreadCount = notifications.filter((n) => n.unread).length;
+
+  if (unreadCount > 0) {
+    notifBadge.textContent = unreadCount > 9 ? '9+' : unreadCount;
+    notifBadge.hidden = false;
+    markAllBtn.disabled = false;
+  } else {
+    notifBadge.hidden = true;
+    markAllBtn.disabled = true;
+  }
+
+  emptyMsg.hidden = notifications.length > 0;
+}
+
+// 4. Mark all as read in Django
+markAllBtn.addEventListener('click', async () => {
+  notifications.forEach((n) => (n.unread = false));
+  renderNotifications();
+  const messagesCountEl = document.getElementById('messages-count');
+  if (messagesCountEl) {
+    messagesCountEl.textContent = '0';
+  }
+
+  await fetch('/api/notifications/read-all/', {
+    method: 'POST',
+    headers: { 'X-CSRFToken': csrftoken }
+  });
+});
+
+// Load from Django when page opens
+loadNotifications();
+async function addNotification(title, message) {
+  const response = await fetch('/api/notifications/create/', {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      'X-CSRFToken': csrftoken
+    },
+    body: JSON.stringify({ title, message })
+  });
+
+  if (response.ok) {
+    loadNotifications(); // Refreshes the bottom sheet and badge automatically
+  }
+}
+
+// Example call when a user clicks a button:
+// addNotification('Bundle Purchased', 'You bought 1.5GB Daily Bundle for Ksh 50.');
+const projectModal = document.getElementById('project-modal');
+const openProjectBtn = document.getElementById('open-project-modal');
+const closeProjectBtn = document.getElementById('close-project-modal');
+
+openProjectBtn.addEventListener('click', () => {
+  projectModal.hidden = false;
+});
+
+closeProjectBtn.addEventListener('click', () => {
+  projectModal.hidden = true;
+});
+
+projectModal.addEventListener('click', (e) => {
+  if (e.target === projectModal) {
+    projectModal.hidden = true;
+  }
+});
+const dashboardSearch = document.getElementById('dashboard-search');
+const projectRows = document.querySelectorAll('.project-row');
+const noProjectsMatch = document.getElementById('no-projects-match');
+
+if (dashboardSearch) {
+  dashboardSearch.addEventListener('input', (e) => {
+    const query = e.target.value.toLowerCase().trim();
+    let visibleCount = 0;
+
+    projectRows.forEach((row) => {
+      const text = row.textContent.toLowerCase();
+      const isMatch = text.includes(query);
+      row.style.display = isMatch ? '' : 'none';
+      if (isMatch) visibleCount++;
+    });
+
+    if (noProjectsMatch) {
+      noProjectsMatch.hidden = visibleCount > 0 || projectRows.length === 0;
+    }
+  });
+}
+
+
+
+
+     
+
+      </script>
+    <script src="{% static 'js/script.js' %}"></script>
+    {% csrf_token %}
+    
+</body>
+</html>
