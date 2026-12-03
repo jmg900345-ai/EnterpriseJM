@@ -210,7 +210,7 @@ nav {
     margin-top: 5px;
     margin-bottom: 25px;
 }
-.three-dot-btn,  .menu-toggle {
+.menu-toggle {
   background: none; 
   border: none; 
   color: #000; 
@@ -222,7 +222,7 @@ nav {
   padding: 6px; 
   border-radius: 8px;
 }
-.three-dot-btn:hover,  .menu-toggle:hover { 
+.menu-toggle:hover { 
     color: black; 
     background-color: rgba(255,255,255,0.1); 
     }
@@ -1165,10 +1165,10 @@ body.dark-theme #toggle.active {
   background-color: #334155;
   color: #ffffff;  
 }
-body.dark-theme .three-dot-btn,  .menu-toggle {
+body.dark-theme .menu-toggle {
     color: #ffffff;
 }
-body.dark-theme .three-dot-btn:hover,  .menu-toggle:hover {
+body.dark-theme .menu-toggle:hover {
 background-color: #334155;
 color: #eee;
 }
@@ -1359,20 +1359,7 @@ body.dark-theme .content-panel {
   flex-shrink: 0;
 }
 
-/* Refined Bell & Badge Positioning */
-.icon-btn {
-  position: relative;
-  font-size: 22px;
-  
-  width: 40px;
-  height: 40px;
-  border-radius: 50%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  cursor: pointer;
-  transition: background-color 0.15s ease;
-}
+
 
 .icon-btn:hover {
   background: #eff6ff;
@@ -1432,12 +1419,6 @@ body.dark-theme .top-header {
   background: #1e293b;
   border-bottom-color: #334155;
 }
-
-body.dark-theme .icon-btn {
-  background: #334155;
-  border-color: #475569;
-}
-
 body.dark-theme .badge {
   border-color: #1e293b;
 }
@@ -1601,4 +1582,114 @@ body.dark-theme .stat-number {
 
 body.dark-theme .stat-subtext {
   color: #cbd5e1;
+}
+.menu-wrapper {
+  position: relative;
+  display: inline-block;
+}
+
+.three-dot-btn {
+  background: transparent;
+  border: none;
+  font-size: 20px;
+  font-weight: 700;
+  color: #4b5563;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: background-color 0.15s ease;
+}
+
+.three-dot-btn:hover {
+  background: #f3f4f6;
+  color: #111827;
+}
+
+.quick-dropdown {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  width: 200px;
+  background: #ffffff;
+  border: 1px solid #e5e7eb;
+  border-radius: 12px;
+  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.12);
+  padding: 6px 0;
+  z-index: 600;
+}
+
+.quick-dropdown[hidden] {
+  display: none;
+}
+
+.dropdown-header {
+  padding: 8px 14px;
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  color: #9ca3af;
+  letter-spacing: 0.5px;
+}
+
+.dropdown-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 14px;
+  font-size: 14px;
+  color: #374151;
+  text-decoration: none;
+  transition: background-color 0.15s ease;
+}
+
+.dropdown-item:hover {
+  background: #f3f4f6;
+  color: #2563eb;
+}
+
+.dropdown-divider {
+  height: 1px;
+  background: #f3f4f6;
+  margin: 6px 0;
+}
+
+.dropdown-item.danger {
+  color: #dc2626;
+}
+
+.dropdown-item.danger:hover {
+  background: #fee2e2;
+}
+
+/* Dark Mode Support */
+body.dark-theme .three-dot-btn {
+  color: #cbd5e1;
+}
+
+body.dark-theme .three-dot-btn:hover {
+  background: #334155;
+  color: #ffffff;
+}
+
+body.dark-theme .quick-dropdown {
+  background: #1e293b;
+  border-color: #334155;
+  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.4);
+}
+
+body.dark-theme .dropdown-item {
+  color: #e2e8f0;
+}
+
+body.dark-theme .dropdown-item:hover {
+  background: #334155;
+  color: #60a5fa;
+}
+
+body.dark-theme .dropdown-divider {
+  background: #334155;
 }
