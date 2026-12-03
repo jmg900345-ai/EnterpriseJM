@@ -30,7 +30,7 @@
     <img class="logotext" src="{% static 'images/logo.png' %}" alt="EnterpriseJM">EnterpriseJM
 </a>
         <nav class="sidebar-menu">
-            <a href="#" class="menu-item active" data-target="panelHome">
+            <a href="/dashboard/" class="menu-item active" data-target="panelHome">
             <svg class="menu-svg" viewBox="0 0 24 24" fill="currentColor">
                 <path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/>
             </svg>
@@ -115,7 +115,7 @@
         type="search" 
         id="dashboard-search" 
         class="search-input" 
-        placeholder="Search projects..." 
+        placeholder="Search..." 
         autocomplete="off"
       />
       <button type="submit" class="search-btn" aria-label="Search">
@@ -184,11 +184,6 @@
   <!-- Empty State Message -->
   <p id="no-results" class="no-results" hidden>No results found.</p>
 </div>
-
-
-
-            <!-- Trigger Button -->
-
 
 <!-- Darkened Backdrop (Optional, closes drawer when clicked) -->
 <div id="backdrop" class="backdrop"></div>
