@@ -431,3 +431,64 @@ def calendar_view(request):
         'user_settings': user_settings,
         'events': events,
     })
+@login_required
+def projects_view(request):
+    user_settings, _ = UserSettings.objects.get_or_create(user=request.user)
+
+    if request.method == 'POST':
+        action = request.POST.get('action')
+
+        # 1. Create a new project
+        if action == 'create':
+            name = request.POST.get('name', '').strip()
+            description = request.POST.get('description', '').strip()
+            if name:
+                Project.objects.create(
+                    user=request.user,
+                    name=name,
+                    description=description
+                )
+                Notification.objects.create(
+                    user=request.user,
+                    title="New Project Created",
+                    message=f'Your project "{name}" has been added.'
+                )
+                messages.success(request, f'Project "{name}" created!')
+            return redirect('projects_page')
+
+        # 2. Toggle project status
+        elif action == 'toggle':
+            project_id = request.POST.get('project_id')
+            project = get_object_or_404(Project, id=project_id, user=request.user)
+            project.status = 'Completed' if project.status == 'In Progress' else 'In Progress'
+            project.save()
+
+            Notification.objects.create(
+                user=request.user,
+                title="Project Status Updated",
+                message=f'"{project.name}" is now marked as {project.status}.'
+            )
+            return redirect('projects_page')
+
+        # 3. Delete a project
+        elif action == 'delete':
+            project_id = request.POST.get('project_id')
+            project = get_object_or_404(Project, id=project_id, user=request.user)
+            project_name = project.name
+            project.delete()
+
+            Notification.objects.create(
+                user=request.user,
+                title="Project Deleted",
+                message=f'You deleted the project "{project_name}".'
+            )
+            messages.success(request, f'Project "{project_name}" deleted.')
+            return redirect('projects_page')
+
+    projects = Project.objects.filter(user=request.user)
+    return render(request, 'project.html', {
+        'projects': projects,
+        'projects_count': projects.count(),
+        'user_settings': user_settings,
+    })
+

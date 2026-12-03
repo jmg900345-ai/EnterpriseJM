@@ -20,7 +20,7 @@ urlpatterns = [
 path('settings/', views.settings_view, name='settings_page'),
 path('analytics/', views.analytics_view, name='analytics_page'),
 path('calendar/', views.calendar_view, name='calendar_page'),
-
+path( 'projects/', views.projects_view, name='projects_page'),
 
 
 

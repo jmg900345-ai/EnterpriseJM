@@ -62,7 +62,7 @@
     <span>Messages</span>
 
 </a>
-<a href="#" class="menu-item" data-target="panelProject">
+  <a href="{% url 'projects_page' %}" class="nav-link" title="Projects">
     <svg xmlns="http://www.w3.org" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
   <rect width="20" height="14" x="2" y="7" rx="2" ry="2"></rect>
   <path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"></path>
@@ -231,14 +231,16 @@
     <p>Welcome to your EnterpriseJM personal dashboard.</p>
           </div>
 <div class="stats-grid">
-  <!-- 1. Total Projects Card (Opens Projects tab or scrolls to projects) -->
-  <a href="#projects-section" onclick="showTab('projects')" class="stat-card-link">
-    <div class="stat-card">
-      <h4>Total Projects</h4>
-      <p class="stat-number">{{ projects_count }}</p>
-      <span class="card-hint">Manage projects &rarr;</span>
-    </div>
-  </a>
+  
+  <!-- 1. Total Projects Card (Opens project.html) -->
+<a href="{% url 'projects_page' %}" class="stat-card-link">
+  <div class="stat-card">
+    <h4>Total Projects</h4>
+    <p class="stat-number">{{ projects_count }}</p>
+    <span class="card-hint">Manage projects &rarr;</span>
+  </div>
+</a>
+
 
   <!-- 2. Messages Card (Opens Messages page) -->
   <a href="{% url 'messages_page' %}" class="stat-card-link">
@@ -267,88 +269,6 @@
     </div>
   </a>
 </div>
-
-
-<!-- Projects -->
-<section class="content-panel" id="panelProject">
-<div id="project-modal" class="modal-overlay" hidden>
-  <div class="modal-card">
-    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px;">
-      <h3 style="margin: 0;">Create New Project</h3>
-      <button type="button" id="close-project-modal" class="close-btn">&times;</button>
-    </div>
-
-    <form method="POST" action="{% url 'create_project' %}">
-      {% csrf_token %}
-      <label style="display: block; font-size: 13px; font-weight: 600; margin-bottom: 6px;">Project Name</label>
-      <input type="text" name="name" required placeholder="e.g., M-PESA Integration" class="modal-input" />
-
-      <label style="display: block; font-size: 13px; font-weight: 600; margin: 12px 0 6px;">Description</label>
-      <textarea name="description" rows="3" placeholder="Brief project details..." class="modal-input"></textarea>
-
-      <button type="submit" class="submit-project-btn">Create Project</button>
-    </form>
-  </div>
-</div>
-
-<div class="projects-header">
-    <h3>Your Projects</h3>
-    <span class="project-badge">{{ projects_count }} Total</span>
-  </div>
-
-  {% if projects %}
-    <div class="projects-table-wrapper">
-      <table class="projects-table" id="projects-table">
-  <thead>
-    <tr>
-      <th>Project Name</th>
-      <th>Description</th>
-      <th>Status (Click to toggle)</th>
-      <th>Created</th>
-      <th>Action</th>
-    </tr>
-  </thead>
-  <tbody>
-    {% for project in projects %}
-      <tr class="project-row">
-        <td><strong>{{ project.name }}</strong></td>
-        <td class="desc-cell">{{ project.description|default:"No description provided" }}</td>
-        <td>
-          <!-- Clickable Status Toggle Form -->
-          <form method="POST" action="{% url 'toggle_project_status' project.id %}" style="display:inline;">
-            {% csrf_token %}
-            <button type="submit" class="status-pill {% if project.status == 'Completed' %}completed{% endif %}">
-              {{ project.status }}
-            </button>
-          </form>
-        </td>
-        <td class="date-cell">{{ project.created_at|date:"M d, Y" }}</td>
-        <td>
-          <!-- Delete Project Form -->
-          <form method="POST" action="{% url 'delete_project' project.id %}" style="display:inline;">
-            {% csrf_token %}
-            <button type="submit" class="delete-proj-btn" title="Delete project">&times;</button>
-          </form>
-        </td>
-      </tr>
-    {% endfor %}
-  </tbody>
-</table>
-    </div>
-  {% else %}
-    <div class="empty-projects">
-      <p>You haven't created any projects yet. Click <strong>+ New Project</strong> above to get started.</p>
-    </div>
-  {% endif %}
-  <p id="no-projects-match" class="empty-projects" hidden>No matching projects found.</p>
-       <div class="stat-card">
-  <div style="display: flex; justify-content: space-between; align-items: center;">
-    <button id="open-project-modal" class="add-project-btn">+ New Project</button>
-  </div>
-</div>
-
-</section>
-
 
     <!-- Hidden password form -->
     <div class="settings-card" id="passwordSection">
