@@ -120,14 +120,24 @@
       border-color: #334155;
       color: #f8fafc;
     }
-    body.dark-theme .top-bar {
+    body.dark-theme .alert {
      background-color: #1e293b;
   border-color: #334155;
   color: #f8fafc; 
     }
+    body.dark-theme .form-group label {
+      color: #1d4ed8;
+    }
+    
+     body.dark-theme input, body.dark-theme textarea { 
+      background: #0f172a; 
+      border-color: #475569; 
+      color: #f8fafc; 
+    }
+    
   </style>
 </head>
-<body>
+<body class="{% if user_settings.dark_mode %}dark-theme{% endif %}">
   <div class="container">
     <div class="top-bar">
       <h2 style="margin:0;">Account Profile</h2>

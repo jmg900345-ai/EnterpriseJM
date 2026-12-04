@@ -19,10 +19,23 @@
     .date-badge { background: #eff6ff; color: #2563eb; font-weight: 700; font-size: 12px; padding: 6px 10px; border-radius: 8px; margin-right: 14px; white-space: nowrap; }
     .del-btn { background: none; border: none; color: #9ca3af; font-size: 20px; cursor: pointer; }
     .del-btn:hover { color: #dc2626; }
-    body.dark-theme { background: #0f172a; color: #f1f5f9; }
-    body.dark-theme .card { background: #1e293b; border-color: #334155; color: #f8fafc; }
-    body.dark-theme input, body.dark-theme textarea { background: #0f172a; border-color: #475569; color: #f8fafc; }
-    body.dark-theme .event-item { border-bottom-color: #334155; }
+    body.dark-theme { 
+      background: #0f172a; 
+      color: #f1f5f9; 
+    }
+    body.dark-theme .card { 
+      background: #1e293b; 
+      border-color: #334155; 
+      color: #f8fafc; 
+    }
+    body.dark-theme input, body.dark-theme textarea { 
+      background: #0f172a; 
+      border-color: #475569; 
+      color: #f8fafc; 
+    }
+    body.dark-theme .event-item { 
+      border-bottom-color: #334155; 
+    }
   </style>
 </head>
 <body class="{% if user_settings.dark_mode %}dark-theme{% endif %}">
