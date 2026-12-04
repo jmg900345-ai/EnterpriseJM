@@ -70,15 +70,21 @@ def signup_view(request):
 
 
         # Send the email (prints in VS Code terminal during development)
-        send_mail(
-            subject='Your EnterpriseJM Verification Code',
-            message=f'Hi {first_name or email},\n\nYour verification code is: {code}',
-            from_email=None,
-            recipient_list=[user.email],
-        )
-        return redirect('verify_email')
+        try:
+            send_mail(
+                subject='Your EnterpriseJM Verification Code',
+                message=f'Hi {first_name or email},\n\nYour 6-digit verification code is: {code}',
+                from_email=None,  # Uses DEFAULT_FROM_EMAIL from settings.py
+                recipient_list=[user.email],
+                fail_silently=False,
+            )
+            return redirect('verify_email')
+        except Exception as e:
+            user.delete()  # Remove unverified user so they can try again cleanly
+            messages.error(request, f"Could not send verification email: {e}")
+            return redirect('signup')
 
-    return render(request, 'signup.html')
+ 
 
 
 def verify_email_view(request):

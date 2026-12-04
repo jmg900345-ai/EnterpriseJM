@@ -123,8 +123,7 @@ MEDIA_URL = '/media/'
 MEDIA_ROOT = os.path.join(BASE_DIR, 'media')
 
 
-EMAIL_BACKEND = 'django.core.mail.backends.console.EmailBackend'
-DEFAULT_FROM_EMAIL = 'noreply@enterprisejm.com'
+
 
 
 # Allow PythonAnywhere domains (replace 'yourusername' with your actual username later)
@@ -144,3 +143,11 @@ MIDDLEWARE = [
 STATIC_URL = '/static/'
 STATIC_ROOT = os.path.join(BASE_DIR, 'staticfiles')
 
+# Real Gmail SMTP Configuration
+EMAIL_BACKEND = 'django.core.mail.backends.smtp.EmailBackend'
+EMAIL_HOST = 'gmail.com'
+EMAIL_PORT = 587
+EMAIL_USE_TLS = True
+EMAIL_HOST_USER = 'jamesmuremi867@gmail.com'            # Replace with your actual Gmail address
+EMAIL_HOST_PASSWORD = 'mpugohneqvetatyf'           # Paste your 16-char App Password (no spaces)
+DEFAULT_FROM_EMAIL = 'EnterpriseJM <jamesmuremi867@gmail.com>'
