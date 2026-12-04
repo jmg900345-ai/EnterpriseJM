@@ -1362,7 +1362,7 @@ body.dark-theme .content-panel {
 
 
 .icon-btn:hover {
-  background: #eff6ff;
+  background: none;
 }
 
 .badge {
@@ -1692,4 +1692,119 @@ body.dark-theme .dropdown-item:hover {
 
 body.dark-theme .dropdown-divider {
   background: #334155;
+}
+.tb-avatar {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #1e3c72, #2a5298);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    font-weight: 700;
+    font-size: 0.85rem;
+    flex-shrink: 0;
+    cursor: pointer;
+    border: none;
+}
+@media (max-width: 768px) {
+  .top-header {
+    padding: 10px 12px;
+    gap: 8px;
+  }
+
+  /* Hide the brand text on narrow phones so only the logo shows (keeps header roomy) */
+  .brand-title {
+    display: none;
+  }
+
+  /* Allow the search bar to shrink cleanly without overflowing */
+  .header-center {
+    flex: 1;
+    min-width: 0;
+    max-width: none;
+  }
+
+  .search-bar {
+    padding: 3px 4px 3px 10px;
+  }
+
+  .search-input {
+    width: 100%;
+    min-width: 0;
+    font-size: 13px;
+  }
+
+  .search-btn {
+    width: 30px;
+    height: 30px;
+    flex-shrink: 0;
+  }
+
+  /* Keep bell, avatar, and 3-dot button compact and visible */
+  .header-right {
+    gap: 6px;
+    flex-shrink: 0;
+  }
+
+  .header-divider,
+  .user-greeting {
+    display: none;
+  }
+
+  .icon-btn {
+    width: 34px;
+    height: 34px;
+    font-size: 17px;
+  }
+
+  .header-avatar {
+    width: 32px;
+    height: 32px;
+  }
+
+  .header-profile-link {
+    padding: 0;
+  }
+
+  .three-dot-btn {
+    width: 30px;
+    height: 30px;
+  }
+}
+.backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.45);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.3s ease;
+  z-index: 999;
+}
+
+.backdrop.active {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.bottom-sheet {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  height: 50vh;
+  max-height: 85vh;
+  background: #ffffff;
+  border-radius: 20px 20px 0 0;
+  box-shadow: 0 -4px 20px rgba(0, 0, 0, 0.15);
+  transform: translateY(100%); /* Keeps sheet hidden off-screen until clicked */
+  transition: transform 0.35s cubic-bezier(0.25, 1, 0.5, 1);
+  z-index: 1000;
+  display: flex;
+  flex-direction: column;
+}
+
+.bottom-sheet.open {
+  transform: translateY(0); /* Slides up only when .open is added */
 }

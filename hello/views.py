@@ -12,6 +12,7 @@ from django.views.decorators.http import require_POST
 from .models import Notification, Project, Profile, Message, UserSettings, Event
 
 
+
 @login_required(login_url='login')
 def home(request):
     profile, _ = Profile.objects.get_or_create(user=request.user)
@@ -19,14 +20,16 @@ def home(request):
     projects = Project.objects.filter(user=request.user)
     messages_count = Message.objects.filter(recipient=request.user, is_read=False).count()
     unread_count = Notification.objects.filter(user=request.user, is_read=False).count()
-
+    notifications = Notification.objects.filter(user=request.user)
     context = {
         'profile': profile,
         'user_settings': user_settings,
         'projects': projects,
         'projects_count': projects.count(),
         'messages_count': messages_count,
+        'unread_count': notifications.filter(is_read=False).count(),
         'unread_count': unread_count,
+        'notification' : notifications,
     }
     return render(request, 'home.html', context)
 
@@ -491,4 +494,6 @@ def projects_view(request):
         'projects_count': projects.count(),
         'user_settings': user_settings,
     })
+
+
 

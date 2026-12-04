@@ -115,7 +115,7 @@
         type="search" 
         id="dashboard-search" 
         class="search-input" 
-        placeholder="Type here to search" 
+        placeholder="Search" 
         autocomplete="off"
       />
       <button type="submit" class="search-btn" aria-label="Search">
@@ -152,65 +152,7 @@
         Hello, <strong>{{ request.user.first_name|default:request.user.username }}</strong>
       </span>
     </a>
-  </div>
-     
-  
-  
-    
-
-  <!-- Hidden by default until the user types -->
-  <ul id="service-list" class="service-list" hidden>
-    <li class="service-item">
-      <strong>Send Money</strong>
-      <span>Transfer cash to any M-PESA number</span>
-    </li>
-    <li class="service-item">
-      <strong>Buy Data Bundles</strong>
-      <span>Daily, weekly, and monthly internet plans</span>
-    </li>
-    <li class="service-item">
-      <strong>Lipa na M-PESA</strong>
-      <span>Paybill and Buy Goods Till numbers</span>
-    </li>
-    <li class="service-item">
-      <strong>Bonga Points</strong>
-      <span>Check balance and redeem rewards</span>
-    </li>
-    <li class="service-item">
-      <strong>Fuliza M-PESA</strong>
-      <span>Check overdraft limit and repay</span>
-    </li>
-  </ul>
-
-  <!-- Empty State Message -->
-  <p id="no-results" class="no-results" hidden>No results found.</p>
-</div>
-
-<!-- Darkened Backdrop (Optional, closes drawer when clicked) -->
-<div id="backdrop" class="backdrop"></div>
-
-<!-- Mobile Bottom Sheet -->
-<aside id="bottom-sheet" class="bottom-sheet">
-  <div class="sheet-handle"></div>
-  
-  <div class="sheet-header">
-    <h3>Notifications</h3>
-    <div class="header-actions">
-      <button id="mark-all-btn" class="mark-read-btn">Mark all as read</button>
-      <button id="close-btn" class="close-btn">&times;</button>
-
-    </div>
-  </div>
-  
-  <div class="sheet-body" id="notif-list">
-  
-
-  <!-- Empty state shown when all notifications are deleted -->
-  <p id="empty-notif-msg" class="empty-msg" hidden>No notifications left.</p>
-</div>
-</aside>
-    
-
+        </div>
             </button>
             <!-- Three-Dot Quick Actions Menu -->
 <div class="menu-wrapper">
@@ -328,331 +270,276 @@
 </div>
 
 </main>
-      <script>
-const notifBtn = document.getElementById('notif-btn');
-const closeBtn = document.getElementById('close-btn');
-const bottomSheet = document.getElementById('bottom-sheet');
-const backdrop = document.getElementById('backdrop');
+ <div id="backdrop" class="backdrop"></div>
 
-let startY = 0;
-let currentY = 0;
-let isDragging = false;
-
-function openSheet() {
-  bottomSheet.style.transform = ''; // Clear any leftover inline drag position
-  bottomSheet.classList.add('open');
-  backdrop.classList.add('active');
-  document.body.style.overflow = 'hidden';
-}
-
-function closeSheet() {
-  bottomSheet.style.transform = ''; // Reset inline style so CSS handles the slide down
-  bottomSheet.classList.remove('open');
-  backdrop.classList.remove('active');
-  document.body.style.overflow = '';
-}
-
-notifBtn.addEventListener('click', openSheet);
-closeBtn.addEventListener('click', closeSheet);
-backdrop.addEventListener('click', closeSheet);
-
-// 1. Record starting finger position
-bottomSheet.addEventListener('touchstart', (e) => {
-  const sheetBody = bottomSheet.querySelector('.sheet-body');
-  
-  // Only allow dragging if the user is at the very top of the scroll list
-  if (sheetBody.scrollTop > 0) return;
-
-  startY = e.touches[0].clientY;
-  isDragging = true;
-  bottomSheet.style.transition = 'none'; // Disable CSS transition so sheet follows finger instantly
-}, { passive: true });
-
-// 2. Move the sheet down with the user's finger
-bottomSheet.addEventListener('touchmove', (e) => {
-  if (!isDragging) return;
-
-  currentY = e.touches[0].clientY;
-  const deltaY = currentY - startY;
-
-  // Only move downward (ignore upward swipes past the top)
-  if (deltaY > 0) {
-    bottomSheet.style.transform = `translateY(${deltaY}px)`;
-  }
-}, { passive: true });
-
-// 3. Snap back or close when finger is lifted
-bottomSheet.addEventListener('touchend', () => {
-  if (!isDragging) return;
-  isDragging = false;
-
-  // Re-enable smooth CSS transition for the snap/close animation
-  bottomSheet.style.transition = 'transform 0.35s cubic-bezier(0.25, 1, 0.5, 1)';
-
-  const deltaY = currentY - startY;
-
-  if (deltaY > 100) {
-    closeSheet(); // Dragged past 100px threshold: dismiss sheet
-  } else {
-    bottomSheet.style.transform = 'translateY(0)'; // Snap back to open position
-  }
-
-  // Reset tracking values
-  startY = 0;
-  currentY = 0;
-});
-const searchInput = document.getElementById('live-search');
-const serviceList = document.getElementById('service-list');
-const serviceItems = document.querySelectorAll('.service-item');
-const noResultsMsg = document.getElementById('no-results');
-
-searchInput.addEventListener('input', (e) => {
-  const query = e.target.value.toLowerCase().trim();
-
-  // If the search bar is empty, hide everything
-  if (query === '') {
-    serviceList.hidden = true;
-    noResultsMsg.hidden = true;
-    return;
-  }
-
-  let visibleCount = 0;
-
-  serviceItems.forEach((item) => {
-    const text = item.textContent.toLowerCase();
-    const isMatch = text.includes(query);
-
-    item.classList.toggle('hidden', !isMatch);
-
-    if (isMatch) {
-      visibleCount++;
-    }
-  });
-
-  // Show the list only if at least 1 item matches; otherwise show "No results"
-  serviceList.hidden = visibleCount === 0;
-  noResultsMsg.hidden = visibleCount > 0;
-});
-
-// Optional: Hide dropdown when clicking outside the search container
-document.addEventListener('click', (e) => {
-  if (!e.target.closest('.search-container')) {
-    serviceList.hidden = true;
-    noResultsMsg.hidden = true;
-  }
-});
-
-
-
-
-
-const notifBadge = document.getElementById('notif-badge');
-const markAllBtn = document.getElementById('mark-all-btn');
-const notifList = document.getElementById('notif-list');
-const emptyMsg = document.getElementById('empty-notif-msg');
-
-
-let notifications = [];
-
-// Helper to read Django's CSRF cookie for secure POST requests
-function getCookie(name) {
-  let cookieValue = null;
-  if (document.cookie && document.cookie !== '') {
-    const cookies = document.cookie.split(';');
-    for (let i = 0; i < cookies.length; i++) {
-      const cookie = cookies[i].trim();
-      if (cookie.startsWith(name + '=')) {
-        cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
-        break;
-      }
-    }
-  }
-  return cookieValue;
-}
-
-const csrftoken = getCookie('csrftoken');
-
-// 1. Fetch notifications from Django on page load
-async function loadNotifications() {
-  try {
-    const response = await fetch('/api/notifications/');
-    const data = await response.json();
-    notifications = data.notifications;
-    renderNotifications();
-  } catch (error) {
-    console.error('Error loading notifications:', error);
-  }
-}
-
-function renderNotifications() {
-  notifList.querySelectorAll('.notif-item').forEach((el) => el.remove());
-
-  notifications.forEach((notif) => {
-    const item = document.createElement('div');
-    item.className = `notif-item ${notif.unread ? 'unread' : ''}`;
-    item.dataset.id = notif.id;
-
-    item.innerHTML = `
-      <div class="notif-content">
-        <strong>${notif.title}</strong>
-        <p>${notif.message}</p>
-        <small style="color: #9ca3af; font-size: 11px;">${notif.time}</small>
+  <aside id="bottom-sheet" class="bottom-sheet">
+    <div class="sheet-handle"></div>
+    
+    <div class="sheet-header">
+      <h3>Notifications</h3>
+      <div class="header-actions">
+        <button id="mark-all-btn" class="mark-read-btn">Mark all as read</button>
+        <button id="close-btn" class="close-btn">&times;</button>
       </div>
-      <div class="notif-actions">
-        <span class="unread-dot" title="Unread"></span>
-        <button class="delete-notif-btn" aria-label="Delete notification">&times;</button>
-      </div>
-    `;
+    </div>
+    
+    <div class="sheet-body" id="notif-list">
+      <p id="empty-notif-msg" class="empty-msg" hidden>No notifications yet.</p>
+    </div>
+  </aside>
+  <script>
+  // ==========================================
+  // 1. DOM ELEMENTS & STATE
+  // ==========================================
+  const notifBtn = document.getElementById('notif-btn');
+  const closeBtn = document.getElementById('close-btn');
+  const bottomSheet = document.getElementById('bottom-sheet');
+  const backdrop = document.getElementById('backdrop');
+  const notifBadge = document.getElementById('notif-badge');
+  const markAllBtn = document.getElementById('mark-all-btn');
+  const notifList = document.getElementById('notif-list');
+  const emptyMsg = document.getElementById('empty-notif-msg');
 
-    // 2. Mark single item as read in Django
-    item.addEventListener('click', async () => {
-      if (notif.unread) {
-        notif.unread = false;
-        renderNotifications(); // Instant UI update
-        if (notif.title.startsWith('New Message from')) {
-          const messagesCountEl = document.getElementById('messages-count');
-          if (messagesCountEl) {
-            const currentCount = parseInt(messagesCountEl.textContent, 10) || 0;
-            messagesCountEl.textContent = Math.max(0, currentCount - 1);
-          }
+  let notifications = [];
+
+  // ==========================================
+  // 2. DJANGO CSRF TOKEN HELPER
+  // ==========================================
+  function getCookie(name) {
+    let cookieValue = null;
+    if (document.cookie && document.cookie !== '') {
+      const cookies = document.cookie.split(';');
+      for (let i = 0; i < cookies.length; i++) {
+        const cookie = cookies[i].trim();
+        if (cookie.startsWith(name + '=')) {
+          cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+          break;
         }
-        await fetch(`/api/notifications/${notif.id}/read/`, {
-          method: 'POST',
-          headers: { 'X-CSRFToken': csrftoken }
+      }
+    }
+    return cookieValue;
+  }
+
+  const csrftoken = getCookie('csrftoken');
+
+  // ==========================================
+  // 3. BOTTOM SHEET OPEN, CLOSE & SWIPE-DOWN
+  // ==========================================
+  function openSheet() {
+    if (!bottomSheet || !backdrop) return;
+    bottomSheet.style.transform = '';
+    bottomSheet.classList.add('open');
+    backdrop.classList.add('active');
+    document.body.style.overflow = 'hidden';
+  }
+
+  function closeSheet() {
+    if (!bottomSheet || !backdrop) return;
+    bottomSheet.style.transform = '';
+    bottomSheet.classList.remove('open');
+    backdrop.classList.remove('active');
+    document.body.style.overflow = '';
+  }
+
+  if (notifBtn) notifBtn.addEventListener('click', openSheet);
+  if (closeBtn) closeBtn.addEventListener('click', closeSheet);
+  if (backdrop) backdrop.addEventListener('click', closeSheet);
+
+  // Touch Swipe-Down Gesture
+  let startY = 0;
+  let currentY = 0;
+  let isDragging = false;
+
+  if (bottomSheet) {
+    bottomSheet.addEventListener('touchstart', (e) => {
+      const sheetBody = bottomSheet.querySelector('.sheet-body');
+      if (sheetBody && sheetBody.scrollTop > 0) return;
+
+      startY = e.touches[0].clientY;
+      isDragging = true;
+      bottomSheet.style.transition = 'none';
+    }, { passive: true });
+
+    bottomSheet.addEventListener('touchmove', (e) => {
+      if (!isDragging) return;
+      currentY = e.touches[0].clientY;
+      const deltaY = currentY - startY;
+
+      if (deltaY > 0) {
+        bottomSheet.style.transform = `translateY(${deltaY}px)`;
+      }
+    }, { passive: true });
+
+    bottomSheet.addEventListener('touchend', () => {
+      if (!isDragging) return;
+      isDragging = false;
+      bottomSheet.style.transition = 'transform 0.35s cubic-bezier(0.25, 1, 0.5, 1)';
+
+      if (currentY - startY > 100) {
+        closeSheet();
+      } else {
+        bottomSheet.style.transform = 'translateY(0)';
+      }
+
+      startY = 0;
+      currentY = 0;
+    });
+  }
+
+  // ==========================================
+  // 4. NOTIFICATIONS (FETCH, RENDER, READ & DELETE)
+  // ==========================================
+  async function loadNotifications() {
+    try {
+      const response = await fetch('/api/notifications/');
+      if (!response.ok) return;
+      const data = await response.json();
+      notifications = data.notifications || [];
+      renderNotifications();
+    } catch (error) {
+      console.error('Error loading notifications:', error);
+    }
+  }
+
+  function renderNotifications() {
+    if (!notifList) return;
+    notifList.querySelectorAll('.notif-item').forEach((el) => el.remove());
+
+    notifications.forEach((notif) => {
+      const item = document.createElement('div');
+      item.className = `notif-item ${notif.unread ? 'unread' : ''}`;
+      item.dataset.id = notif.id;
+
+      item.innerHTML = `
+        <div class="notif-content">
+          <strong>${notif.title}</strong>
+          <p>${notif.message}</p>
+          <small style="color: #9ca3af; font-size: 11px;">${notif.time}</small>
+        </div>
+        <div class="notif-actions">
+          <span class="unread-dot" title="Unread"></span>
+          <button class="delete-notif-btn" aria-label="Delete notification">&times;</button>
+        </div>
+      `;
+
+      // Mark single notification as read
+      item.addEventListener('click', async () => {
+        if (notif.unread) {
+          notif.unread = false;
+          renderNotifications();
+
+          // Drop Messages dashboard card count by 1 if it's a message alert
+          if (notif.title.startsWith('New Message from')) {
+            const messagesCountEl = document.getElementById('messages-count');
+            if (messagesCountEl) {
+              const currentCount = parseInt(messagesCountEl.textContent, 10) || 0;
+              messagesCountEl.textContent = Math.max(0, currentCount - 1);
+            }
+          }
+
+          await fetch(`/api/notifications/${notif.id}/read/`, {
+            method: 'POST',
+            headers: { 'X-CSRFToken': csrftoken }
+          });
+        }
+      });
+
+      // Delete notification
+      const delBtn = item.querySelector('.delete-notif-btn');
+      if (delBtn) {
+        delBtn.addEventListener('click', async (e) => {
+          e.stopPropagation();
+          item.classList.add('removing');
+
+          setTimeout(async () => {
+            notifications = notifications.filter((n) => n.id !== notif.id);
+            renderNotifications();
+
+            await fetch(`/api/notifications/${notif.id}/delete/`, {
+              method: 'POST',
+              headers: { 'X-CSRFToken': csrftoken }
+            });
+          }, 200);
         });
+      }
+
+      if (emptyMsg) {
+        notifList.insertBefore(item, emptyMsg);
+      } else {
+        notifList.appendChild(item);
       }
     });
 
-    // 3. Delete single item in Django
-    item.querySelector('.delete-notif-btn').addEventListener('click', async (e) => {
-      e.stopPropagation();
-      item.classList.add('removing');
+    updateBadgeAndEmptyState();
+  }
 
-      setTimeout(async () => {
-        notifications = notifications.filter((n) => n.id !== notif.id);
-        renderNotifications();
+  function updateBadgeAndEmptyState() {
+    const unreadCount = notifications.filter((n) => n.unread).length;
 
-        await fetch(`/api/notifications/${notif.id}/delete/`, {
-          method: 'POST',
-          headers: { 'X-CSRFToken': csrftoken }
-        });
-      }, 200);
+    if (notifBadge) {
+      if (unreadCount > 0) {
+        notifBadge.textContent = unreadCount > 9 ? '9+' : unreadCount;
+        notifBadge.hidden = false;
+      } else {
+        notifBadge.hidden = true;
+      }
+    }
+
+    if (markAllBtn) {
+      markAllBtn.disabled = unreadCount === 0;
+    }
+
+    if (emptyMsg) {
+      emptyMsg.hidden = notifications.length > 0;
+    }
+  }
+
+  // Mark all notifications as read
+  if (markAllBtn) {
+    markAllBtn.addEventListener('click', async () => {
+      notifications.forEach((n) => (n.unread = false));
+      renderNotifications();
+
+      const messagesCountEl = document.getElementById('messages-count');
+      if (messagesCountEl) {
+        messagesCountEl.textContent = '0';
+      }
+
+      await fetch('/api/notifications/read-all/', {
+        method: 'POST',
+        headers: { 'X-CSRFToken': csrftoken }
+      });
     });
-
-    notifList.insertBefore(item, emptyMsg);
-  });
-
-  updateBadgeAndEmptyState();
-}
-
-function updateBadgeAndEmptyState() {
-  const unreadCount = notifications.filter((n) => n.unread).length;
-
-  if (unreadCount > 0) {
-    notifBadge.textContent = unreadCount > 9 ? '9+' : unreadCount;
-    notifBadge.hidden = false;
-    markAllBtn.disabled = false;
-  } else {
-    notifBadge.hidden = true;
-    markAllBtn.disabled = true;
   }
 
-  emptyMsg.hidden = notifications.length > 0;
-}
-
-// 4. Mark all as read in Django
-markAllBtn.addEventListener('click', async () => {
-  notifications.forEach((n) => (n.unread = false));
-  renderNotifications();
-  const messagesCountEl = document.getElementById('messages-count');
-  if (messagesCountEl) {
-    messagesCountEl.textContent = '0';
+  // ==========================================
+  // 5. THREE-DOT MENU & SIDEBAR TOGGLES
+  // ==========================================
+  function toggleBtn() {
+    const menu = document.getElementById('quick-menu');
+    if (menu) menu.hidden = !menu.hidden;
   }
 
-  await fetch('/api/notifications/read-all/', {
-    method: 'POST',
-    headers: { 'X-CSRFToken': csrftoken }
-  });
-});
-
-// Load from Django when page opens
-loadNotifications();
-async function addNotification(title, message) {
-  const response = await fetch('/api/notifications/create/', {
-    method: 'POST',
-    headers: {
-      'Content-Type': 'application/json',
-      'X-CSRFToken': csrftoken
-    },
-    body: JSON.stringify({ title, message })
-  });
-
-  if (response.ok) {
-    loadNotifications(); // Refreshes the bottom sheet and badge automatically
+  function toggleSidebar() {
+    const sidebar = document.querySelector('.sidebar');
+    if (sidebar) sidebar.classList.toggle('collapsed');
   }
-}
 
-// Example call when a user clicks a button:
-// addNotification('Bundle Purchased', 'You bought 1.5GB Daily Bundle for Ksh 50.');
-const projectModal = document.getElementById('project-modal');
-const openProjectBtn = document.getElementById('open-project-modal');
-const closeProjectBtn = document.getElementById('close-project-modal');
-
-openProjectBtn.addEventListener('click', () => {
-  projectModal.hidden = false;
-});
-
-closeProjectBtn.addEventListener('click', () => {
-  projectModal.hidden = true;
-});
-
-projectModal.addEventListener('click', (e) => {
-  if (e.target === projectModal) {
-    projectModal.hidden = true;
-  }
-});
-const dashboardSearch = document.getElementById('dashboard-search');
-const projectRows = document.querySelectorAll('.project-row');
-const noProjectsMatch = document.getElementById('no-projects-match');
-
-if (dashboardSearch) {
-  dashboardSearch.addEventListener('input', (e) => {
-    const query = e.target.value.toLowerCase().trim();
-    let visibleCount = 0;
-
-    projectRows.forEach((row) => {
-      const text = row.textContent.toLowerCase();
-      const isMatch = text.includes(query);
-      row.style.display = isMatch ? '' : 'none';
-      if (isMatch) visibleCount++;
-    });
-
-    if (noProjectsMatch) {
-      noProjectsMatch.hidden = visibleCount > 0 || projectRows.length === 0;
+  // Close three-dot menu when clicking anywhere outside
+  document.addEventListener('click', (e) => {
+    const wrapper = document.querySelector('.menu-wrapper');
+    const menu = document.getElementById('quick-menu');
+    if (wrapper && menu && !wrapper.contains(e.target)) {
+      menu.hidden = true;
     }
   });
-}
-function toggleBtn() {
-  const menu = document.getElementById('quick-menu');
-  menu.hidden = !menu.hidden;
-}
 
-// Close dropdown automatically when clicking outside
-document.addEventListener('click', (e) => {
-  const wrapper = document.querySelector('.menu-wrapper');
-  const menu = document.getElementById('quick-menu');
-  
-  if (wrapper && menu && !wrapper.contains(e.target)) {
-    menu.hidden = true;
-  }
-});
+  // ==========================================
+  // 6. INITIALIZE ON PAGE LOAD
+  // ==========================================
+  loadNotifications();
+</script>
 
-
-
-
-     
-
-      </script>
     <script src="{% static 'js/script.js' %}"></script>
     {% csrf_token %}
     
