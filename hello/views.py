@@ -46,7 +46,6 @@ def signup_view(request):
             messages.error(request, "An account with this email already exists.")
             return redirect('signup')
 
-        # Create inactive user until email is verified
         user = User.objects.create_user(
             username=email,
             email=email,
@@ -56,35 +55,32 @@ def signup_view(request):
             is_active=False
         )
 
-        # Save optional middle name on Profile
         profile, _ = Profile.objects.get_or_create(user=user)
         profile.middle_name = middle_name
         profile.save()
 
-        
-                # Generate a 6-digit verification code and store in session
         code = str(random.randint(100000, 999999))
         print(f"\n=== VERIFICATION CODE FOR {email}: {code} ===\n")
         request.session['verification_code'] = code
         request.session['verifying_user_id'] = user.id
 
-
-        # Send the email (prints in VS Code terminal during development)
         try:
             send_mail(
                 subject='Your EnterpriseJM Verification Code',
                 message=f'Hi {first_name or email},\n\nYour 6-digit verification code is: {code}',
-                from_email=None,  # Uses DEFAULT_FROM_EMAIL from settings.py
+                from_email=None,
                 recipient_list=[user.email],
                 fail_silently=False,
             )
             return redirect('verify_email')
         except Exception as e:
-            user.delete()  # Remove unverified user so they can try again cleanly
+            user.delete()
             messages.error(request, f"Could not send verification email: {e}")
             return redirect('signup')
 
- 
+    # This line MUST align with 'if request.method == "POST":' (4 spaces from the left)
+    return render(request, 'signup.html')
+
 
 
 def verify_email_view(request):
